@@ -1,0 +1,14 @@
+{
+  "name": "NeuroSync",
+  "short_name": "NeuroSync",
+  "description": "Life, in sync with your mind.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080D19",
+  "theme_color": "#080D19",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
