@@ -41,6 +41,16 @@
           16px/1.5 system-ui,
           sans-serif;
       }
+      /* Only there when something went wrong. */
+      #opening button {
+        min-height: 48px;
+        padding: 0 24px;
+        border: 1px solid #60a5fa;
+        border-radius: 14px;
+        background: none;
+        color: #f4f7fd;
+        font: inherit;
+      }
       /* A clear ring for anyone moving around with a keyboard. */
       :focus-visible {
         outline: 3px solid #60a5fa;
@@ -63,7 +73,7 @@
   <script>
 /**
  * Runs in the page before NeuroSync does, in the version built by scripts/build-link.mjs. Helps the
- * database share its files with other pages, and makes up for two habits of iPhones.
+ * database share its files with other pages, and makes up for a few habits of iPhones.
  */
 {
   // Tells the database whether anyone is looking. See scripts/link/worker.js.
@@ -87,6 +97,24 @@
   addEventListener('pageshow', ({ persisted }) => {
     if (persisted) location.reload();
   });
+
+  // When the app itself doesn't arrive, an app on the Home Screen has no button to load it again.
+  addEventListener(
+    'error',
+    ({ target }) => {
+      const opening = document.getElementById('opening');
+      if (target?.tagName !== 'SCRIPT' || document.getElementById('root').hasChildNodes()) return;
+      const again = document.createElement('button');
+      again.textContent = 'Try again';
+      again.addEventListener('click', () => location.reload());
+      opening.lastChild.textContent = 'NeuroSync couldn’t load. Check your connection.';
+      opening.append(again);
+      opening.style.zIndex = '2';
+      opening.removeAttribute('aria-hidden');
+      opening.setAttribute('role', 'alert');
+    },
+    true,
+  );
 
   // To show a field above the keyboard, iPhones move the whole page up, and can leave it there.
   addEventListener('focusout', () => {
