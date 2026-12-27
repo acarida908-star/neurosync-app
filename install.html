@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080D19" />
+    <meta name="description" content="Life, in sync with your mind." />
+    <link rel="icon" href="/neurosync-app/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/neurosync-app/favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/neurosync-app/apple-touch-icon.png" />
+    <link rel="manifest" href="/neurosync-app/site.webmanifest" />
+    <title>NeuroSync</title>
+    <meta name="robots" content="noindex" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        background: #080d19;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+        position: relative;
+        z-index: 1;
+      }
+      /* Behind the app, so it is there while the app loads and covered as soon as it is drawn. */
+      #opening {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        color: #a9b7d0;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      /* Only there when something went wrong. */
+      #opening button {
+        min-height: 48px;
+        padding: 0 24px;
+        border: 1px solid #60a5fa;
+        border-radius: 14px;
+        background: none;
+        color: #f4f7fd;
+        font: inherit;
+      }
+      /* A clear ring for anyone moving around with a keyboard. */
+      :focus-visible {
+        outline: 3px solid #60a5fa;
+        outline-offset: 2px;
+      }
+      [contenteditable]:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>NeuroSync needs JavaScript to run.</noscript>
+    <div id="opening" aria-hidden="true">
+      <img src="/neurosync-app/favicon.svg" width="88" height="88" alt="" />
+      Opening NeuroSync…
+    </div>
+    <div id="root"></div>
+  <script>
+/**
+ * Runs in the page before NeuroSync does, in the version built by scripts/build-link.mjs. Helps the
+ * database share its files with other pages, and makes up for a few habits of iPhones.
+ */
+{
+  // Tells the database whether anyone is looking. See scripts/link/worker.js.
+  globalThis.Worker = class extends globalThis.Worker {
+    constructor(...given) {
+      super(...given);
+      const tell = () =>
+        this.postMessage({
+          type: 'neurosync:looking',
+          data: document.visibilityState === 'visible',
+        });
+      tell();
+      document.addEventListener('visibilitychange', tell);
+      addEventListener('pagehide', () => this.terminate());
+      this.addEventListener('message', ({ data }) => {
+        if (data?.type === 'neurosync:startOver') location.reload();
+      });
+    }
+  };
+  // Browsers keep a page for the way back, but its database is gone by then.
+  addEventListener('pageshow', ({ persisted }) => {
+    if (persisted) location.reload();
+  });
+
+  // When the app itself doesn't arrive, an app on the Home Screen has no button to load it again.
+  addEventListener(
+    'error',
+    ({ target }) => {
+      const opening = document.getElementById('opening');
+      if (target?.tagName !== 'SCRIPT' || document.getElementById('root').hasChildNodes()) return;
+      const again = document.createElement('button');
+      again.textContent = 'Try again';
+      again.addEventListener('click', () => location.reload());
+      opening.lastChild.textContent = 'NeuroSync couldn’t load. Check your connection.';
+      opening.append(again);
+      opening.style.zIndex = '2';
+      opening.removeAttribute('aria-hidden');
+      opening.setAttribute('role', 'alert');
+    },
+    true,
+  );
+
+  // To show a field above the keyboard, iPhones move the whole page up, and can leave it there.
+  addEventListener('focusout', () => {
+    setTimeout(() => {
+      if (!document.activeElement?.matches('input, textarea, [contenteditable]')) scrollTo(0, 0);
+    }, 100);
+  });
+
+  // Keeps a copy of the app itself on the phone, to open without a connection. See offline.js.
+  const manifest = document.querySelector('link[rel=manifest]');
+  addEventListener('load', () => {
+    navigator.serviceWorker?.register(new URL('service-worker.js', manifest.href)).catch(() => {});
+  });
+
+  // A phone that runs out of room clears what pages have saved. An app on the Home Screen can ask
+  // to be left out of that.
+  if (navigator.standalone) navigator.storage?.persist?.().catch(() => {});
+}
+</script>
+  <script src="/neurosync-app/_expo/static/js/web/entry-74a177bdf6fc26ff5efb3651ddc9d667.js?v=2e5268f6" defer></script>
+</body>
+</html>
