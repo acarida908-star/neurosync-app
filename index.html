@@ -123,11 +123,17 @@
     }, 100);
   });
 
+  // Keeps a copy of the app itself on the phone, to open without a connection. See offline.js.
+  const manifest = document.querySelector('link[rel=manifest]');
+  addEventListener('load', () => {
+    navigator.serviceWorker?.register(new URL('service-worker.js', manifest.href)).catch(() => {});
+  });
+
   // A phone that runs out of room clears what pages have saved. An app on the Home Screen can ask
   // to be left out of that.
   if (navigator.standalone) navigator.storage?.persist?.().catch(() => {});
 }
 </script>
-  <script src="/neurosync-app/_expo/static/js/web/entry-7849996d614fcf50f605c9b4c5c8e377.js?v=2e5268f6" defer></script>
+  <script src="/neurosync-app/_expo/static/js/web/entry-74a177bdf6fc26ff5efb3651ddc9d667.js?v=2e5268f6" defer></script>
 </body>
 </html>
